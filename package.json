@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.1",
-    "@tiptap/core": "^3.30.2",
+    "@tiptap/core": "^3.30.5",
     "@tiptap/extension-link": "^3.30.2",
     "@tiptap/pm": "^3.30.2",
     "@tiptap/react": "^3.30.2",
@@ -38,12 +38,12 @@
     "@vercel/speed-insights": "^2.0.0",
     "@xyflow/react": "^12.11.3",
     "drizzle-orm": "^0.45.2",
-    "next": "16.3.2",
+    "next": "16.5.3",
     "next-auth": "^5.0.0-beta.32",
     "postgres": "^3.4.9",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "sanitize-html": "^2.17.7"
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
