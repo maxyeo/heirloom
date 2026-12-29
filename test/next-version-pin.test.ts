@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
  * `next/dist`, which is not a supported entry point, and its header makes the
  * case for doing so. The case is explicitly conditional:
  *
- * > The package is pinned to an exact version (`next: "16.3.2"`, no caret),
+ * > The package is pinned to an exact version (`next: "16.5.3"`, no caret),
  * > so the import paths cannot move underneath this without a deliberate bump
  * > — and on that bump, a module-not-found here is the intended alarm rather
  * > than a flake to route around.
@@ -145,7 +145,7 @@ describe("a specifier that is not a pin", () => {
   });
 
   it.each([
-    ["16.3.2", "the pin as it stands"],
+    ["16.5.3", "the pin as it stands"],
     ["17.0.0", "a bump, which this file has no opinion on"],
     ["16.4.0-canary.3", "a prerelease, still exactly one version"],
     ["16.3.2+build.1", "build metadata, likewise"],

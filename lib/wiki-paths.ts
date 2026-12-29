@@ -174,19 +174,22 @@ export function categoryPath(slug: string): string {
  * and the percent-sequences that already spell one.
  *
  * A copy of the character class in Next's own
- * `shared/lib/router/utils/escape-path-delimiters` — `[/#?]`, plus `%2f`,
+ * `shared/lib/router/utils/escape-path-delimiters` — `[/#?\\]`, plus `%2f`,
  * `%23`, `%3f` and `%5c` case-insensitively — reproduced rather than imported
  * for the reason the module docblock gives: nothing here imports, so this file
  * stays loadable from a Client Component. `lib/wiki-paths.cache-tags.test.ts`
  * is what keeps the copy honest; it runs the real Next functions against these
  * and fails if the rule moves.
  *
- * Note what is *not* here: a space, a literal backslash, `[`, `]`, `&`, `=`,
- * `+`, `:`, `@`, `%` on its own, and every non-ASCII character. Next leaves
- * all of those decoded in the cache key, which is exactly why
- * `encodeURIComponent` is the wrong function for this job.
+ * The literal backslash is the part that has moved: Next 16.3.2 left it
+ * decoded and 16.5.3 escapes it, which that test caught on the upgrade.
+ *
+ * Note what is *not* here: a space, `[`, `]`, `&`, `=`, `+`, `:`, `@`, `%` on
+ * its own, and every non-ASCII character. Next leaves all of those decoded in
+ * the cache key, which is exactly why `encodeURIComponent` is the wrong
+ * function for this job.
  */
-const CACHE_PATH_DELIMITERS = /[/#?]|%(?:2f|23|3f|5c)/gi;
+const CACHE_PATH_DELIMITERS = /[/#?\\]|%(?:2f|23|3f|5c)/gi;
 
 /**
  * One segment, in the form Next stores it in a cache tag.
@@ -210,7 +213,7 @@ function cacheSegment(segment: string): string {
  * slugs, not the same string. That is the question `YEO-131` was opened to
  * settle, and the answer is neither of the two on offer.
  *
- * ## What the runtime actually does (Next 16.3.2, read, not remembered)
+ * ## What the runtime actually does (Next 16.5.3, read, not remembered)
  *
  * Both sides of the match are in `node_modules`:
  *
@@ -237,25 +240,26 @@ function cacheSegment(segment: string): string {
  * | `rose#hall`   | `/wiki/rose%23hall`    | **misses**            | matches           |
  * | `rose?hall`   | `/wiki/rose%3Fhall`    | **misses**            | matches           |
  * | `rose/hall`   | `/wiki/rose%2Fhall`    | **misses**            | matches           |
+ * | `rose\hall`   | `/wiki/rose%5Chall`    | **misses**            | matches           |
  * | `北京`        | `/wiki/%E5%8C%97…`     | matches               | matches           |
  *
  * The nine raw calls `YEO-131` was filed about were therefore genuinely wrong
- * for a `#`, a `?` or a `/` — a retire or an edit would leave the page serving
- * stale content, silently, which is the failure the ticket suspected. But the
- * fix it proposed, routing them through `entryPath`, would have broken a slug
- * containing a space, and with it every other character `encodeURIComponent`
- * escapes and Next does not. Over printable ASCII that is twenty-one
- * characters — the space, and
+ * for a `#`, a `?` or a `/`, and since Next 16.5.3 would be for a `\` too — a
+ * retire or an edit would leave the page serving stale content, silently,
+ * which is the failure the ticket suspected. But the fix it proposed, routing
+ * them through `entryPath`, would have broken a slug containing a space, and
+ * with it every other character `encodeURIComponent` escapes and Next does
+ * not. Over printable ASCII that is twenty characters — the space, and
  *
  * ```text
- * " $ % & + , : ; < = > @ [ \ ] ^ ` { | }
+ * " $ % & + , : ; < = > @ [ ] ^ ` { | }
  * ```
  *
- * Swapping three silent misses for twenty-one is not a fix, and "leave them
+ * Swapping four silent misses for twenty is not a fix, and "leave them
  * raw" is not one either.
  *
  * That list is not typed out from memory, and an earlier draft of this
- * docblock got it wrong by omitting `[`, `]` and the backslash.
+ * docblock got it wrong by omitting `[` and `]`.
  * `lib/wiki-paths.cache-tags.test.ts` derives the same set from Next's own
  * `escapePathDelimiters` and asserts it character for character, so the
  * paragraph above is checked rather than believed.

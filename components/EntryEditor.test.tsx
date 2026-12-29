@@ -944,7 +944,7 @@ describe("photographs", () => {
     } as unknown as ClipboardEvent;
 
     return editor.view.someProp("handlePaste", (handler) =>
-      handler(editor.view, event, Slice.empty),
+      handler(editor.view, event, Slice.empty, false),
     );
   }
 
