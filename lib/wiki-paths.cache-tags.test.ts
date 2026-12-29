@@ -55,7 +55,7 @@ import {
  * point. `test/route-inventory.ts` already reaches into
  * `next/dist/experimental/testing/server` for the same reason: the property is
  * about Next's behaviour, and there is no public surface that exposes it. The
- * package is pinned to an exact version (`next: "16.3.2"`, no caret), so the
+ * package is pinned to an exact version (`next: "16.5.3"`, no caret), so the
  * import paths cannot move underneath this without a deliberate bump — and on
  * that bump, a module-not-found here is the intended alarm rather than a
  * flake to route around.
@@ -177,6 +177,7 @@ const SLUGS = [
   "rose#hall",
   "rose?hall",
   "rose/hall",
+  "rose\\hall",
   "北京",
   "rose hall#the-fire?year/1897",
 ];
@@ -293,11 +294,11 @@ describe("the two answers that were on offer, and why neither is right", () => {
   /** The nine call sites as they stood: the slug interpolated raw. */
   const raw = (slug: string) => `/wiki/${slug}`;
 
-  it("leaves a raw slug missing on a #, a ? or a /", async () => {
+  it("leaves a raw slug missing on a #, a ?, a / or a backslash", async () => {
     // The bug `YEO-131` suspected, confirmed. A retire or an edit of one of
     // these entries marked a tag nothing carries, so the route went on
     // serving the payload it had — no error, no warning, just stale.
-    for (const slug of ["rose#hall", "rose?hall", "rose/hall"]) {
+    for (const slug of ["rose#hall", "rose?hall", "rose/hall", "rose\\hall"]) {
       expect(await invalidates(raw(slug), "/wiki/[slug]", { slug })).toBe(
         false,
       );
@@ -310,9 +311,10 @@ describe("the two answers that were on offer, and why neither is right", () => {
     // Next's cache-key rule does not, so this asks both functions and reads
     // the answer off.
     //
-    // It is here because an earlier draft of that docblock listed eighteen
-    // characters and omitted `[`, `]` and the backslash. A prose list of
-    // twenty-one punctuation marks is not something a reader will re-derive,
+    // It is here because an earlier draft of that docblock omitted `[` and
+    // `]`, and because the set moves: Next 16.5.3 began escaping a literal
+    // backslash, which took it from twenty-one to twenty. A prose list of
+    // twenty punctuation marks is not something a reader will re-derive,
     // which makes it exactly the kind of claim that should be executable.
     const printableAscii = Array.from({ length: 0x7f - 0x20 }, (_, i) =>
       String.fromCharCode(0x20 + i),
@@ -324,8 +326,8 @@ describe("the two answers that were on offer, and why neither is right", () => {
         escapePathDelimiters(char, true) === char,
     );
 
-    expect(missed.join("")).toBe(' "$%&+,:;<=>@[\\]^`{|}');
-    expect(missed).toHaveLength(21);
+    expect(missed.join("")).toBe(' "$%&+,:;<=>@[]^`{|}');
+    expect(missed).toHaveLength(20);
 
     // And the other direction is empty: there is no character Next escapes
     // that `encodeURIComponent` leaves alone. `entryPath` is strictly *more*
@@ -342,7 +344,7 @@ describe("the two answers that were on offer, and why neither is right", () => {
 
   it("leaves an encoded slug missing on a space", async () => {
     // And the fix the ticket proposed, refuted. Routing the nine through
-    // `entryPath` would have closed three characters and opened twenty-one —
+    // `entryPath` would have closed four characters and opened twenty —
     // the set the test above pins.
     for (const slug of ["rose hall", "rose&hall", "rose+hall", "rose[hall]"]) {
       expect(await invalidates(entryPath(slug), "/wiki/[slug]", { slug })).toBe(
